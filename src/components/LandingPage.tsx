@@ -6,7 +6,7 @@ import ConstellationCanvas from './ConstellationCanvas';
 
 export default function LandingPage() {
   return (
-    <div className="landing-page relative w-full h-[100dvh] overflow-hidden">
+    <div className="landing-page relative w-full h-dvh overflow-hidden">
       <div className="relative z-10 flex h-full">
         {/* Left panel */}
         <div className="flex flex-col justify-center px-10 md:px-16 w-full md:w-[45%]">
@@ -17,7 +17,7 @@ export default function LandingPage() {
               alt="花望"
               width={128}
               height={128}
-              className="h-16 w-16 shrink-0 md:h-24 md:w-24"
+              className="size-16 shrink-0 md:size-24"
             />
           </h1>
 

@@ -1,5 +1,6 @@
 'use client';
 
+import clsx from 'clsx';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 
 interface Star {
@@ -108,7 +109,7 @@ export default function ConstellationCanvas() {
           y1={a.y}
           x2={b.x}
           y2={b.y}
-          stroke="#b9b2ca"
+          className="stroke-thread"
           strokeWidth="0.75"
           vectorEffect="non-scaling-stroke"
         />
@@ -120,10 +121,10 @@ export default function ConstellationCanvas() {
   if (stars.length === 0) return null;
 
   return (
-    <div className="relative w-full h-full" onClick={handleCanvasClick}>
+    <div className="relative size-full" onClick={handleCanvasClick}>
       {/* SVG overlay for constellation lines */}
       <svg
-        className="absolute inset-0 w-full h-full pointer-events-none"
+        className="absolute inset-0 size-full pointer-events-none"
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
       >
@@ -152,9 +153,7 @@ export default function ConstellationCanvas() {
             }}
           >
             <span
-              className={`star relative block cursor-pointer select-none transition-[transform,color] duration-200 hover:scale-150 ${
-                isConnected ? 'text-white' : 'text-white/50'
-              } ${isActive ? 'scale-125' : ''}`}
+              className={clsx('star relative block cursor-pointer select-none transition-[transform,color] duration-200 hover:scale-150', isConnected ? 'text-white' : 'text-white/50', isActive ? 'scale-125' : '')}
               style={{ fontSize: `${star.size}px` }}
               onClick={(e) => handleStarClick(e, star.id)}
             >
