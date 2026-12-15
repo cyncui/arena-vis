@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import type { SVGProps } from 'react';
 
 const iconPaths = {
@@ -30,7 +31,7 @@ export default function InterfaceIcon({ name, className = '', ...props }: Interf
       strokeLinejoin="round"
       aria-hidden="true"
       focusable="false"
-      className={`inline-block shrink-0 ${className}`}
+      className={clsx('inline-block shrink-0', className)}
     >
       <path d={iconPaths[name]} />
     </svg>

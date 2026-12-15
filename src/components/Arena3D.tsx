@@ -1,5 +1,6 @@
 'use client';
 
+import clsx from 'clsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
@@ -17,17 +18,17 @@ import * as THREE from 'three';
 const ForceGraph3D = dynamic(() => import('react-force-graph-3d'), {
   ssr: false,
   loading: () => (
-    <div className="flex flex-col items-center justify-center h-screen text-white gap-4 font-pixel">
+    <div className="flex flex-col items-center justify-center h-dvh text-white gap-4 font-pixel">
       <div className="grid grid-cols-3 gap-1">
         {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
           <div
             key={i}
-            className="h-2 w-2 animate-pulse rounded-full bg-white"
+            className="size-2 animate-pulse rounded-full bg-white"
             style={{ animationDelay: `${i * 0.1}s` }}
           />
         ))}
       </div>
-      Loading 3D Engine...
+      Loading 3D Engine…
     </div>
   ),
 });
@@ -769,8 +770,8 @@ export default function Arena3D({ initialSlug }: Arena3DProps) {
 
   if (!mounted) {
     return (
-      <div className="flex items-center justify-center h-screen text-white">
-        Loading...
+      <div className="flex items-center justify-center h-dvh text-white">
+        Loading…
       </div>
     );
   }
@@ -783,7 +784,7 @@ export default function Arena3D({ initialSlug }: Arena3DProps) {
       <button
         onClick={() => setHistoryCollapsed(h => !h)}
         aria-expanded={!historyCollapsed}
-        className="text-white/40 hover:text-white/60 text-[10px] uppercase tracking-wider mb-1.5 font-sans flex items-center gap-1 transition-colors"
+        className="text-white/40 hover:text-white/60 text-micro uppercase tracking-wider mb-1.5 font-sans flex items-center gap-1 transition-colors"
       >
         <InterfaceIcon name="chevron-down" className="transition-transform" style={{ transform: historyCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)' }} />
         Path ({history.length})
@@ -794,7 +795,7 @@ export default function Arena3D({ initialSlug }: Arena3DProps) {
             <span key={`${node.id}-${i}`} className="flex items-center gap-1">
               <button
                 onClick={() => restoreSelection({ type: 'jump', index: i })}
-                className="text-sm px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 transition-colors flex items-center gap-1 max-w-[100px] font-pixel"
+                className="text-sm px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 transition-colors flex items-center gap-1 max-w-label font-pixel"
                 style={{ color: nodeColors.get(node.id) || clusterPalette[0] }}
                 title={node.name}
               >
@@ -805,7 +806,7 @@ export default function Arena3D({ initialSlug }: Arena3DProps) {
             </span>
           ))}
           {selectedNode && (
-            <span className="text-sm text-white/80 font-pixel flex items-center gap-1 max-w-[200px]" title={selectedNode.name}>
+            <span className="text-sm text-white/80 font-pixel flex items-center gap-1 max-w-detail" title={selectedNode.name}>
               <InterfaceIcon name={selectedNode.type === 'channel' ? 'channel' : 'block'} />
               <span className="min-w-0 truncate">{selectedNode.name.substring(0, 20)}{selectedNode.name.length > 20 ? '…' : ''}</span>
             </span>
@@ -822,7 +823,7 @@ export default function Arena3D({ initialSlug }: Arena3DProps) {
       <button
         onClick={() => setBookmarksCollapsed(c => !c)}
         aria-expanded={!bookmarksCollapsed}
-        className="text-white/40 hover:text-white/60 text-[10px] uppercase tracking-wider mb-1.5 font-sans flex items-center gap-1 transition-colors"
+        className="text-white/40 hover:text-white/60 text-micro uppercase tracking-wider mb-1.5 font-sans flex items-center gap-1 transition-colors"
       >
         <InterfaceIcon name="chevron-down" className="transition-transform" style={{ transform: bookmarksCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)' }} />
         Bookmarks ({bookmarks.length})
@@ -834,7 +835,7 @@ export default function Arena3D({ initialSlug }: Arena3DProps) {
               key={node.id}
               onClick={() => respawn(node)}
               disabled={node.id === selectedNode?.id}
-              className="text-sm px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 disabled:bg-white/15 disabled:cursor-default transition-colors flex items-center gap-1 max-w-[140px] font-pixel"
+              className="text-sm px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 disabled:bg-white/15 disabled:cursor-default transition-colors flex items-center gap-1 max-w-node font-pixel"
               style={{ color: nodeColors.get(node.id) || clusterPalette[0] }}
               title={node.name}
             >
@@ -850,10 +851,10 @@ export default function Arena3D({ initialSlug }: Arena3DProps) {
   const backButton = history.length > 0 && (
     <button
       onClick={() => restoreSelection({ type: 'back' })}
-      className="text-white/50 hover:text-white text-[10px] mb-2 flex items-center gap-1 font-sans uppercase"
+      className="text-white/50 hover:text-white text-micro mb-2 flex items-center gap-1 font-sans uppercase"
     >
       <span className="relative inline-flex">
-        <svg viewBox="0 0 20 20" aria-hidden="true" className="pointer-events-none absolute -left-0.5 -top-0.5 h-5 w-5 text-[#e9dfc4]" fill="none">
+        <svg viewBox="0 0 20 20" aria-hidden="true" className="pointer-events-none absolute -start-0.5 -top-0.5 size-5 text-sand" fill="none">
           <circle ref={backRing} cx="10" cy="10" r="9" stroke="currentColor" strokeWidth="1.5" strokeDasharray="56.55" strokeDashoffset="56.55" transform="rotate(-90 10 10)" />
         </svg>
         <InterfaceIcon name="arrow-left" />
@@ -863,13 +864,9 @@ export default function Arena3D({ initialSlug }: Arena3DProps) {
   );
 
   return (
-    <div ref={graphElement} tabIndex={-1} className="relative w-full h-[100dvh]" onContextMenu={(e) => e.preventDefault()}>
-      <div data-hand-ui className={`absolute z-10 max-w-[calc(100vw-2rem)] sm:max-w-[calc(100vw-10rem)] flex flex-col gap-2 transition-all duration-700 ease-in-out ${
-        graphData || loading ? 'top-4 left-4' : 'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'
-      }`}>
-        <form onSubmit={handleSubmit} className={`grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_auto_auto] gap-2 transition-transform duration-700 ${
-          graphData || loading ? '' : 'md:scale-110'
-        }`}>
+    <div ref={graphElement} tabIndex={-1} className="relative w-full h-dvh" onContextMenu={(e) => e.preventDefault()}>
+      <div data-hand-ui className={clsx('absolute z-10 max-w-[calc(100vw-2rem)] sm:max-w-[calc(100vw-10rem)] flex flex-col gap-2 transition-all duration-700 ease-in-out', graphData || loading ? 'top-4 start-4' : 'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2')}>
+        <form onSubmit={handleSubmit} className={clsx('grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_auto_auto] gap-2 transition-transform duration-700', graphData || loading ? '' : 'md:scale-110')}>
           <input
             type="text"
             value={slug}
@@ -896,11 +893,11 @@ export default function Arena3D({ initialSlug }: Arena3DProps) {
         </form>
 
         {randomState === 'loading' && (
-          <div role="status" className="text-white/70 text-sm font-pixel uppercase">finding channel...</div>
+          <div role="status" className="text-white/70 text-sm font-pixel uppercase">finding channel…</div>
         )}
 
         {loading && (
-          <div className="text-white/70 text-sm font-pixel uppercase">Loading channel data...</div>
+          <div className="text-white/70 text-sm font-pixel uppercase">Loading channel data…</div>
         )}
 
         {error && (
@@ -908,7 +905,7 @@ export default function Arena3D({ initialSlug }: Arena3DProps) {
         )}
 
         {!selectedNode && !loading && (history.length > 0 || bookmarks.length > 0) && (
-          <div className="w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100vh-8rem)] overflow-y-auto custom-scrollbar bg-black/50 border border-white/20 rounded-sm backdrop-blur-sm flex flex-col transition-all">
+          <div className="w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-8rem)] overflow-y-auto custom-scrollbar bg-black/50 border border-white/20 rounded-sm backdrop-blur-sm flex flex-col transition-all">
             {pathTrail}
             {bookmarkList}
             {backButton && <div className="px-4 pt-3 pb-1">{backButton}</div>}
@@ -916,7 +913,7 @@ export default function Arena3D({ initialSlug }: Arena3DProps) {
         )}
 
         {selectedNode && (
-          <div className="w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100vh-8rem)] overflow-y-auto custom-scrollbar bg-black/50 border border-white/20 rounded-sm backdrop-blur-sm flex flex-col transition-all">
+          <div className="w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-8rem)] overflow-y-auto custom-scrollbar bg-black/50 border border-white/20 rounded-sm backdrop-blur-sm flex flex-col transition-all">
             <div className="flex items-center justify-between px-3 py-2 border-b border-white/10">
               <button
                 onClick={() => setSidebarMinimized(m => !m)}
@@ -932,7 +929,7 @@ export default function Arena3D({ initialSlug }: Arena3DProps) {
                 aria-pressed={selectedBookmarked}
                 aria-label={selectedBookmarked ? 'remove bookmark' : 'bookmark'}
                 title={selectedBookmarked ? 'remove bookmark' : 'bookmark this spot'}
-                className={`p-1 -m-1 transition-colors ${selectedBookmarked ? 'text-[#e9dfc4] hover:text-white' : 'text-white/40 hover:text-white'}`}
+                className={clsx('p-1 -m-1 transition-colors', selectedBookmarked ? 'text-sand hover:text-white' : 'text-white/40 hover:text-white')}
               >
                 <InterfaceIcon name="star" className={selectedBookmarked ? 'fill-current' : ''} />
               </button>
@@ -998,7 +995,7 @@ export default function Arena3D({ initialSlug }: Arena3DProps) {
 
                         <p className="text-white/40 text-sm font-pixel lowercase">Type: {block.type}</p>
                         {exploredBlocks.has(selectedNode.id) && (
-                          <p className="text-white/30 text-sm font-pixel italic mt-1">
+                          <p className="text-pretty text-white/30 text-sm font-pixel italic mt-1">
                             all connecting channels explored
                           </p>
                         )}
@@ -1037,7 +1034,7 @@ export default function Arena3D({ initialSlug }: Arena3DProps) {
         )}
       </div>
 
-      <div data-hand-ui className="absolute top-16 sm:top-4 bottom-4 right-4 z-10 flex max-w-[calc(100vw-2rem)] flex-col items-end gap-2 pointer-events-none">
+      <div data-hand-ui className="absolute top-16 sm:top-4 bottom-4 end-4 z-10 flex max-w-[calc(100vw-2rem)] flex-col items-end gap-2 pointer-events-none">
         <button
           type="button"
           onClick={() => setControlsOpen((open) => !open)}
@@ -1062,13 +1059,13 @@ export default function Arena3D({ initialSlug }: Arena3DProps) {
         </div>
       </div>
 
-      <div ref={handCursor} hidden aria-hidden="true" className="fixed left-0 top-0 z-30 pointer-events-none">
-        <svg viewBox="0 0 24 24" className="absolute -left-3 -top-3 h-6 w-6 text-[#e9dfc4]" fill="none">
+      <div ref={handCursor} hidden aria-hidden="true" className="fixed start-0 top-0 z-30 pointer-events-none">
+        <svg viewBox="0 0 24 24" className="absolute -start-3 -top-3 size-6 text-sand" fill="none">
           <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.35" />
           <circle ref={handHoverRing} cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" strokeDasharray="56.55" strokeDashoffset="56.55" transform="rotate(-90 12 12)" />
           <circle cx="12" cy="12" r="1.5" fill="currentColor" />
         </svg>
-        {handHoveredNodeName && <span className="absolute left-3 top-2 whitespace-nowrap bg-black/70 px-2 py-1 text-xs text-white font-sans">{handHoveredNodeName}</span>}
+        {handHoveredNodeName && <span className="absolute start-3 top-2 whitespace-nowrap bg-black/70 px-2 py-1 text-xs text-white font-sans">{handHoveredNodeName}</span>}
       </div>
 
       {!loading && graphData && (
@@ -1101,7 +1098,7 @@ export default function Arena3D({ initialSlug }: Arena3DProps) {
           {[0, 1, 2].map((i) => (
             <div
               key={i}
-              className="h-2 w-2 animate-pulse rounded-none bg-white/30"
+              className="size-2 animate-pulse rounded-none bg-white/30"
               style={{ animationDelay: `${i * 0.15}s` }}
             />
           ))}

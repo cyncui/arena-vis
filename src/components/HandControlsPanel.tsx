@@ -26,7 +26,7 @@ const gestureTips: { label: string; instruction: string; gestures: HandGesture[]
 const recordLabels = ['aim', 'dwell', 'pan', 'pinch-zoom-orbit', 'two-pinch', 'locked', 'back-victory', 'back-swipe', 'mixed'];
 
 type Clip = { phase: 'recording'; startedAt: number } | { phase: 'recorded'; startedAt: number; frames: HandFrame[] };
-const buttonClass = 'border border-white/20 px-2 py-1 text-[11px] text-white/80 hover:bg-white/10 disabled:opacity-40';
+const buttonClass = 'border border-white/20 px-2 py-1 text-caption text-white/80 hover:bg-white/10 disabled:opacity-40';
 
 function HandRecorder({ frames, viewport }: { frames: RefObject<HandFrame[] | null>; viewport: HandViewport }) {
   const [label, setLabel] = useState(recordLabels[0]);
@@ -51,7 +51,7 @@ function HandRecorder({ frames, viewport }: { frames: RefObject<HandFrame[] | nu
   };
   const fieldClass = 'min-w-0 border border-white/20 bg-black px-1 py-1 text-white/80 disabled:opacity-40';
   return (
-    <div className="mt-3 space-y-2 border-t border-white/10 pt-3 text-[11px]">
+    <div className="mt-3 space-y-2 border-t border-white/10 pt-3 text-caption">
       <div className="flex gap-2">
         <label className="flex min-w-0 flex-1 flex-col gap-1">label<select value={label} disabled={recording} onChange={event => setLabel(event.target.value)} className={fieldClass}>{recordLabels.map(value => <option key={value} value={value}>{value}</option>)}</select></label>
         <label className="flex w-20 flex-col gap-1">attempts<input type="number" min={0} value={attempts} onChange={event => setAttempts(Math.max(0, Math.floor(Number(event.target.value)) || 0))} className={fieldClass} /></label>
@@ -60,7 +60,7 @@ function HandRecorder({ frames, viewport }: { frames: RefObject<HandFrame[] | nu
         <button type="button" onClick={toggle} className={buttonClass}>{recording ? 'stop' : 'record'}</button>
         <button type="button" disabled={clip?.phase !== 'recorded' || !clip.frames.length} onClick={save} className={buttonClass}>save{clip?.phase === 'recorded' ? ` ${clip.frames.length} frames` : ''}</button>
       </div>
-      <p className="text-[10px] leading-relaxed text-white/45">recording is local and only when you save.</p>
+      <p className="text-pretty text-micro leading-relaxed text-white/45">recording is local and only when you save.</p>
     </div>
   );
 }
@@ -169,37 +169,37 @@ export default function HandControlsPanel(props: HandControlsPanelProps) {
     <>
       <div hidden={props.viewport.width < 768 || !desktopInput} className="relative z-20" style={{ fontFamily: 'var(--font-sans)' }}>
         {!open && props.available && <button type="button" aria-expanded={false} onClick={() => setOpen(true)} className="flex items-center gap-2 border border-white/20 bg-black/70 px-3 py-2 text-xs text-white/80 hover:bg-black/90"><InterfaceIcon name="orbit" /> hand controls</button>}
-        <div hidden={!open} className="w-[264px] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto custom-scrollbar border border-white/20 bg-[#090b10]/95 p-3 text-white/75">
+        <div hidden={!open} className="w-panel max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto custom-scrollbar border border-white/20 bg-panel/95 p-3 text-white/75">
           <div className="mb-3 flex items-center justify-between text-xs">
             <span>hand controls</span>
             <button type="button" aria-label="close hand controls" onClick={() => { void interaction.current?.camera('stop'); setOpen(false); }} className="p-1 text-white/50 hover:text-white"><InterfaceIcon name="close" /></button>
           </div>
           <div hidden={!active && state !== 'starting'} className="relative mb-3 aspect-[4/3] overflow-hidden bg-black">
-            <video ref={video} muted playsInline className="h-full w-full -scale-x-100 object-contain" />
-            <canvas ref={canvas} width={240} height={180} className="pointer-events-none absolute inset-0 h-full w-full" />
+            <video ref={video} muted playsInline className="size-full -scale-x-100 object-contain" />
+            <canvas ref={canvas} width={240} height={180} className="pointer-events-none absolute inset-0 size-full" />
           </div>
-          <p role="status" className="mb-2 break-words text-[11px] leading-relaxed">{state === 'starting' ? 'starting camera and tracker...' : state === 'paused' ? 'paused. camera preview stays on. open your hands before you resume.' : state === 'running' ? props.available ? gestureLabel : 'waiting for the graph...' : 'camera starts only when you enable it.'}</p>
-          {!active && state !== 'starting' && <p className="mb-3 text-[10px] leading-relaxed text-white/45">processed on this device. video and landmarks are never uploaded or saved.</p>}
-          {message && <p role="alert" className="mb-2 text-[11px] leading-relaxed text-[#dfaba6]">{message}</p>}
+          <p role="status" className="text-pretty mb-2 break-words text-caption leading-relaxed">{state === 'starting' ? 'starting camera and tracker…' : state === 'paused' ? 'paused. camera preview stays on. open your hands before you resume.' : state === 'running' ? props.available ? gestureLabel : 'waiting for the graph…' : 'camera starts only when you enable it.'}</p>
+          {!active && state !== 'starting' && <p className="text-pretty mb-3 text-micro leading-relaxed text-white/45">processed on this device. video and landmarks are never uploaded or saved.</p>}
+          {message && <p role="alert" className="mb-2 text-caption leading-relaxed text-warning">{message}</p>}
           <div className="flex gap-2">
             {!active && <button type="button" disabled={state === 'starting' || !props.available} onClick={() => void interaction.current?.camera('start')} className={buttonClass}>{state === 'error' ? 'retry camera' : 'enable camera'}</button>}
             {active && <button type="button" onClick={() => void interaction.current?.camera(state === 'paused' ? 'resume' : 'pause')} className={buttonClass}>{state === 'paused' ? 'resume' : 'pause'}</button>}
             {(active || state === 'starting') && <button type="button" onClick={() => void interaction.current?.camera('stop')} className={buttonClass}>stop camera</button>}
           </div>
           {recorder && <HandRecorder frames={recording} viewport={props.viewport} />}
-          <details className="mt-3 border-t border-white/10 pt-3 text-[11px] leading-relaxed">
-            <summary className="cursor-pointer text-white/80 focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#c1d8cc]">gesture reference</summary>
+          <details className="mt-3 border-t border-white/10 pt-3 text-caption leading-relaxed">
+            <summary className="cursor-pointer text-white/80 focus-visible:outline focus-visible:outline-1 focus-visible:outline-mint">gesture reference</summary>
             <dl aria-label="hand gestures" className="mt-2 space-y-2">
               {gestureTips.map(tip => (
-                <div key={tip.label} className={state === 'running' && props.available && tip.gestures.includes(gesture) ? 'text-[#e9dfc4]' : 'text-white/50'}>
+                <div key={tip.label} className={state === 'running' && props.available && tip.gestures.includes(gesture) ? 'text-sand' : 'text-white/50'}>
                   <dt className="text-white/80">{tip.label}</dt>
                   <dd>{tip.instruction}</dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-2 text-[10px] leading-relaxed text-white/50">keep your other fingers open when pinching. release to stop.</p>
+            <p className="text-pretty mt-2 text-micro leading-relaxed text-white/50">keep your other fingers open when pinching. release to stop.</p>
           </details>
-          <p className="mt-3 text-[10px] leading-relaxed text-white/50">mouse and keyboard still work.</p>
+          <p className="text-pretty mt-3 text-micro leading-relaxed text-white/50">mouse and keyboard still work.</p>
         </div>
       </div>
     </>
